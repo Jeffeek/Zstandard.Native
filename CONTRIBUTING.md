@@ -45,7 +45,7 @@ dotnet test    tests/Zstandard.Native.Tests
 
 You need:
 
-- .NET 8, .NET 9, and .NET 10 SDKs (the library targets all three).
+- .NET 10 and .NET 11 SDKs (the library targets both).
 - A `libzstd` binary on the loader path. The simplest setup on Windows is `winget install Facebook.Zstandard`; on Linux `apt-get install libzstd1`; on macOS `brew install zstd`. See the README for the resolver probe order.
 - PowerShell 7+ if you want to run `scripts/release.ps1`. The bash equivalent works anywhere.
 
@@ -55,7 +55,7 @@ To exercise the AOT gate locally:
 dotnet pack src/Zstandard.Native -c Release -o artifacts/nupkg \
   -p:VersionPrefix=0.1.0 -p:VersionSuffix=local
 
-# point the probe at the local feed (or copy NuGet.config from the publish.yml step)
+# point the probe at the local feed (or copy NuGet.config from the release.yml aot-gate step)
 dotnet publish eng/AotProbe -c Release -r linux-x64 \
   -p:PublishAot=true -p:ZstandardNativeVersion=0.1.0-local
 ./eng/AotProbe/bin/Release/net10.0/linux-x64/publish/AotProbe
@@ -191,7 +191,7 @@ Before opening a PR, walk through every new public symbol against this list:
 - [ ] Round-trip test.
 - [ ] Error-path test.
 - [ ] Concurrency test if the type owns mutable native state.
-- [ ] `dotnet build -warnaserror` is clean on `net8.0`, `net9.0`, and `net10.0`.
+- [ ] `dotnet build -warnaserror` is clean on `net10.0` and `net11.0`.
 - [ ] AOT gate (locally or in CI) is green.
 
 ---

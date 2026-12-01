@@ -7,7 +7,7 @@
 [![NuGet](https://img.shields.io/nuget/v/Zstandard.Native.svg)](https://www.nuget.org/packages/Zstandard.Native)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Ultra-fast, **Native AOT-safe** Zstandard wrapper for **.NET 8**, **.NET 9**, and **.NET 10** with zero-allocation `Span<byte>` APIs, source-generated `[LibraryImport]` bindings, and hardware-accelerated paths that target **AVX10.2** on x86 and **SVE** on ARM64 via the .NET 10 JIT.
+Ultra-fast, **Native AOT-safe** Zstandard wrapper for **.NET 10** and **.NET 11** with zero-allocation `Span<byte>` APIs, source-generated `[LibraryImport]` bindings, and hardware-accelerated paths that target **AVX10.2** on x86 and **SVE** on ARM64 via the .NET JIT.
 
 ```csharp
 using Zstandard.Native;
@@ -135,7 +135,7 @@ The codec itself runs inside libzstd, which has its own AVX2/AVX-512/SVE detecti
 
 ## Native AOT design notes
 
-The whole library compiles cleanly under `PublishAot=true` on .NET 8, .NET 9, and .NET 10, **with every `IL2xxx` and `IL3xxx` warning promoted to an error in `Directory.Build.props`**. The CI publish pipeline runs a dedicated AOT validation gate that does a real `dotnet publish -p:PublishAot=true` of a consumer probe project against the just-built nupkg and refuses to ship if the resulting native binary doesn't pass a round-trip test.
+The whole library compiles cleanly under `PublishAot=true` on .NET 10 and .NET 11, **with every `IL2xxx` and `IL3xxx` warning promoted to an error in `Directory.Build.props`**. The CI publish pipeline runs a dedicated AOT validation gate that does a real `dotnet publish -p:PublishAot=true` of a consumer probe project against the just-built nupkg and refuses to ship if the resulting native binary doesn't pass a round-trip test.
 
 ### Zero-reflection design rules
 
@@ -149,7 +149,7 @@ The whole library compiles cleanly under `PublishAot=true` on .NET 8, .NET 9, an
 ### How the AOT gate works
 
 ```
-publish.yml ─▶ pack (real nupkg, real version)
+release.yml ─▶ pack (real nupkg, real version)
             ─▶ aot-gate:
                  set up local-feed NuGet.config
                  dotnet publish eng/AotProbe -p:PublishAot=true -r <rid>
@@ -362,10 +362,9 @@ The streaming classes carry a mutable native context. **One instance per thread,
 
 | Target framework | Supported | Notes |
 |---|---|---|
-| `net8.0` | ✅ | Full feature set. Vector512 and AVX-512F lit up on supporting CPUs. |
-| `net9.0` | ✅ | Same feature set as net8.0; receives its own TFM slice for future net9 APIs. |
-| `net10.0` | ✅ | Adds the AVX10.2 + SVE codegen paths (no source change required). |
-| `net6.0`, `net7.0`, `netstandard2.x` | ❌ | `[LibraryImport]` and `nuint` require modern TFMs. |
+| `net10.0` | ✅ | Full feature set, including the AVX10.2 + SVE codegen paths. |
+| `net11.0` | ✅ | Same feature set; receives its own TFM slice for future net11 APIs. |
+| `net6.0`, `net7.0`, `net8.0`, `net9.0`, `netstandard2.x` | ❌ | Dropped; `[LibraryImport]`, `nuint`, and the current codegen paths require net10+. |
 
 | RID | CI | AOT gate |
 |---|---|---|

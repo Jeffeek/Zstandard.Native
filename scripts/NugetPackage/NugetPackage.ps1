@@ -53,7 +53,7 @@ if ($Project -in @("Runtimes", "All")) {
         Write-Host "======================================" -ForegroundColor Yellow
         Write-Host "  Building Zstandard.Native.$rid" -ForegroundColor Yellow
         Write-Host "======================================" -ForegroundColor Yellow
-        dotnet pack src\Zstandard.Native.Runtime\Zstandard.Native.Runtime.csproj `
+        dotnet pack src\Zstandard.Native.RuntimePackage\Zstandard.Native.RuntimePackage.csproj `
             -c Release --output $OutputDir `
             -p:PackageVersion=$Version `
             -p:RuntimePackageRid=$rid

@@ -9,6 +9,7 @@
     <File Path="CONTRIBUTING.md" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="NuGet.config" />
     <File Path="README.md" />
@@ -29,7 +30,6 @@
     <File Path=".github/workflows/codeql.yml" />
     <File Path=".github/workflows/dependency-review.yml" />
     <File Path=".github/workflows/nuget-activity-monitor.yml" />
-    <File Path=".github/workflows/publish.yml" />
     <File Path=".github/workflows/release.yml" />
     <File Path=".github/workflows/resharper-analysis.yml" />
     <File Path=".github/workflows/scorecard.yml" />
@@ -53,7 +53,7 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Zstandard.Native/Zstandard.Native.csproj" />
-    <Project Path="src/Zstandard.Native.Runtime/Zstandard.Native.Runtime.csproj" />
+    <Project Path="src/Zstandard.Native.RuntimePackage/Zstandard.Native.RuntimePackage.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Zstandard.Benchmarks/Zstandard.Benchmarks.csproj" />

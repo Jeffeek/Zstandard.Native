@@ -53,7 +53,7 @@ public class CompressionBenchmarks
 
         // Prime the compressed buffer for decompress benchmarks.
         var written = ZstdCompressor.Compress(_payload, _native_dst, Level);
-        _compressed = _native_dst.AsSpan(0, written).ToArray();
+        _compressed = [.. _native_dst.AsSpan(0, written)];
     }
 
     // ---------- Compress ----------

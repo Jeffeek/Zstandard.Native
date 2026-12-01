@@ -61,7 +61,7 @@ if [[ "$PROJECT" == "Runtimes" || "$PROJECT" == "All" ]]; then
         echo -e "${YELLOW}======================================${NC}"
         echo -e "${YELLOW}  Building Zstandard.Native.$rid${NC}"
         echo -e "${YELLOW}======================================${NC}"
-        if ! dotnet pack src/Zstandard.Native.Runtime/Zstandard.Native.Runtime.csproj \
+        if ! dotnet pack src/Zstandard.Native.RuntimePackage/Zstandard.Native.RuntimePackage.csproj \
                 -c Release --output "$OUTPUT_DIR" \
                 -p:PackageVersion="$VERSION" \
                 -p:RuntimePackageRid="$rid"; then
