@@ -13,12 +13,12 @@ public class StreamAsyncTests
 
         using var compressed = new MemoryStream();
         await using (var cs = new ZstdCompressionStream(compressed, leaveOpen: true))
-            await cs.WriteAsync(src);
+            await cs.WriteAsync(src, TestContext.Current.CancellationToken);
 
         compressed.Position = 0;
         await using var ds = new ZstdDecompressionStream(compressed, leaveOpen: true);
         using var decoded = new MemoryStream();
-        await ds.CopyToAsync(decoded);
+        await ds.CopyToAsync(decoded, TestContext.Current.CancellationToken);
 
         Assert.Equal(src, decoded.ToArray());
     }
@@ -42,17 +42,17 @@ public class StreamAsyncTests
         var src = new byte[] { 0xDE, 0xAD, 0xBE, 0xEF };
         var compressed = new MemoryStream();
         await using (var cs = new ZstdCompressionStream(compressed, leaveOpen: true))
-            await cs.WriteAsync(src);
+            await cs.WriteAsync(src, TestContext.Current.CancellationToken);
 
         compressed.Position = 0;
         await using var ds = new ZstdDecompressionStream(compressed);
 
         var buf = new byte[16];
-        var n1 = await ds.ReadAsync(buf);
+        var n1 = await ds.ReadAsync(buf, TestContext.Current.CancellationToken);
         Assert.Equal(src.Length, n1);
         Assert.Equal(src, buf.AsSpan(0, n1).ToArray());
 
-        var n2 = await ds.ReadAsync(buf);
+        var n2 = await ds.ReadAsync(buf, TestContext.Current.CancellationToken);
         Assert.Equal(0, n2);
     }
 
@@ -61,13 +61,13 @@ public class StreamAsyncTests
     {
         var sink = new MemoryStream();
         await using (var cs = new ZstdCompressionStream(sink, leaveOpen: true))
-            await cs.WriteAsync(new byte[] { 1, 2, 3, 4, 5 });
+            await cs.WriteAsync(new byte[] { 1, 2, 3, 4, 5 }, TestContext.Current.CancellationToken);
         // After DisposeAsync the frame must decode cleanly.
 
         sink.Position = 0;
         await using var ds = new ZstdDecompressionStream(sink);
         using var roundTrip = new MemoryStream();
-        await ds.CopyToAsync(roundTrip);
+        await ds.CopyToAsync(roundTrip, TestContext.Current.CancellationToken);
 
         Assert.Equal(new byte[] { 1, 2, 3, 4, 5 }, roundTrip.ToArray());
     }

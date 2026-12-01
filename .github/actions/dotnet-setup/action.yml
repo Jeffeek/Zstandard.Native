@@ -1,6 +1,6 @@
 name: .NET Setup
 description: >
-  Sets up .NET 8 and .NET 10 SDKs, caches and restores NuGet packages, and
+  Sets up .NET 10 and .NET 11 SDKs, caches and restores NuGet packages, and
   optionally builds the solution. Caller must run actions/checkout before
   using this action.
 
@@ -14,19 +14,19 @@ inputs:
 
 outputs:
   dotnet-version:
-    description: 'The installed .NET 10 SDK version'
+    description: 'The installed .NET 11 SDK version'
     value: ${{ steps.setup-dotnet.outputs.dotnet-version }}
 
 runs:
   using: composite
   steps:
-    - name: Setup .NET 8 and .NET 10 SDKs
+    - name: Setup .NET 10 and .NET 11 SDKs
       id: setup-dotnet
       uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
       with:
         dotnet-version: |
-          8.0.x
           10.0.x
+          11.0.x
 
     - name: Cache NuGet packages
       uses: actions/cache@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3

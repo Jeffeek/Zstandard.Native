@@ -4,15 +4,21 @@
 
   <!--
     Per-RID native binary carrier package.
+
+    NAMING: this project (singular "RuntimePackage") packs ONCE PER RID into six
+    separate packages — Zstandard.Native.win-x64, .linux-x64, … .osx-arm64 — each
+    carrying one libzstd binary. Do not confuse it with Zstandard.Native.Runtimes
+    (plural), which is a single meta-package that merely depends on all six of these.
+
     Pack with: dotnet pack -p:RuntimePackageRid=win-x64
     Supported values: win-x64  win-arm64  linux-x64  linux-arm64  osx-x64  osx-arm64
 
-    Uses a .nuspec template (Zstandard.Native.Runtime.nuspec) so the native
+    Uses a .nuspec template (Zstandard.Native.RuntimePackage.nuspec) so the native
     binary is included directly without fighting MSBuild item-evaluation ordering.
   -->
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <!-- No managed code — no symbols or docs to produce -->
@@ -43,7 +49,7 @@
 
     <!-- SuppressDependenciesWhenPacking is intentionally absent: NuspecFile overrides
          the generated nuspec entirely, so that property would be a no-op anyway. -->
-    <NuspecFile>$(MSBuildThisFileDirectory)Zstandard.Native.Runtime.nuspec</NuspecFile>
+    <NuspecFile>$(MSBuildThisFileDirectory)Zstandard.Native.RuntimePackage.nuspec</NuspecFile>
     <NuspecProperties>rid=$(RuntimePackageRid);version=$(PackageVersion);nativepath=$(_NativePath);platform=$(_Platform);iconpath=$(_IconPath);reporoot=$(MSBuildThisFileDirectory)..\..\</NuspecProperties>
   </PropertyGroup>
 

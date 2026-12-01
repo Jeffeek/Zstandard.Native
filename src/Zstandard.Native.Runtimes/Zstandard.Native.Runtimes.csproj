@@ -4,6 +4,11 @@
     Meta-package: pulls in all six per-RID libzstd binary packages as dependencies.
     NuGet resolves the correct RID's binary at publish time.
 
+    NAMING: this project (plural "Runtimes") is a SINGLE meta-package with no binaries
+    of its own — it only declares dependencies on the six Zstandard.Native.<rid>
+    packages produced by Zstandard.Native.RuntimePackage (singular). Users install
+    this one to get every platform at once.
+
     This project is NOT included in the solution — it is only packed during the
     release CI pipeline, after the per-RID packages are available on the local feed.
     Local dev: dotnet pack will fail to restore because per-RID packages don't yet
@@ -11,7 +16,7 @@
   -->
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <PackageId>Zstandard.Native.Runtimes</PackageId>
     <Description>Meta-package that pulls in all per-RID Zstandard.Native runtime binaries. Add alongside Zstandard.Native for automatic binary resolution on all supported platforms.</Description>
     <IncludeBuildOutput>false</IncludeBuildOutput>
@@ -25,7 +30,7 @@
     <!-- Override the repo-root icon.png that Directory.Build.props would include -->
     <PackageIcon>icon-runtimes.png</PackageIcon>
     <!-- NU5128: meta-package has no lib/ folder by design (IncludeBuildOutput=false);
-         NuGet incorrectly warns that net8.0 deps have no matching lib assembly. -->
+         NuGet incorrectly warns that net10.0 deps have no matching lib assembly. -->
     <NoWarn>$(NoWarn);NU5128</NoWarn>
     <!-- CPM forbids inline Version= on PackageReference; opt out because these
          refs use $(PackageVersion) which is resolved at pack time, not from

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <RootNamespace>Zstandard.Native</RootNamespace>
     <AssemblyName>Zstandard.Native</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -15,7 +15,7 @@
   <!-- Native runtime binaries — local build only, not packed.       -->
   <!-- Copied next to the output so ProjectReference consumers and   -->
   <!-- the CI verify job can load libzstd without a system install.  -->
-  <!-- Packing is handled by Zstandard.Native.Runtime (per-RID).    -->
+  <!-- Packing is handled by Zstandard.Native.RuntimePackage (per-RID). -->
   <!-- ============================================================ -->
   <Choose>
     <When Condition="Exists('$(MSBuildThisFileDirectory)..\..\runtimes\win-x64\native\libzstd.dll')">

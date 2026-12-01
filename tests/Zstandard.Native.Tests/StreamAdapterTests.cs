@@ -84,7 +84,7 @@ public class StreamAdapterTests
         sink.Position = 0;
         await using var ds = new ZstdDecompressionStream(sink);
         using var decoded = new MemoryStream();
-        await ds.CopyToAsync(decoded);
+        await ds.CopyToAsync(decoded, TestContext.Current.CancellationToken);
         Assert.Equal(src, decoded.ToArray());
     }
 
@@ -97,15 +97,15 @@ public class StreamAdapterTests
         using var sink = new MemoryStream();
         await using (var cs = new ZstdCompressionStream(sink, leaveOpen: true))
         {
-            await cs.WriteAsync(src.AsMemory(0, 4096));
-            await cs.FlushAsync();
-            await cs.WriteAsync(src.AsMemory(4096));
+            await cs.WriteAsync(src.AsMemory(0, 4096), TestContext.Current.CancellationToken);
+            await cs.FlushAsync(TestContext.Current.CancellationToken);
+            await cs.WriteAsync(src.AsMemory(4096), TestContext.Current.CancellationToken);
         }
 
         sink.Position = 0;
         await using var ds = new ZstdDecompressionStream(sink);
         using var decoded = new MemoryStream();
-        await ds.CopyToAsync(decoded);
+        await ds.CopyToAsync(decoded, TestContext.Current.CancellationToken);
         Assert.Equal(src, decoded.ToArray());
     }
 
@@ -114,7 +114,7 @@ public class StreamAdapterTests
     {
         var inner = new MemoryStream();
         var cs = new ZstdCompressionStream(inner, leaveOpen: true);
-        await cs.WriteAsync(new byte[] { 1, 2, 3 });
+        await cs.WriteAsync(new byte[] { 1, 2, 3 }, TestContext.Current.CancellationToken);
         await cs.DisposeAsync();
         Assert.True(inner.CanWrite);
         await inner.DisposeAsync();
@@ -200,12 +200,12 @@ public class StreamAdapterTests
 
         using var compressed = new MemoryStream();
         await using (var cs = new ZstdCompressionStream(compressed, leaveOpen: true))
-            await cs.WriteAsync(src);
+            await cs.WriteAsync(src, TestContext.Current.CancellationToken);
 
         compressed.Position = 0;
         await using var ds = new ZstdDecompressionStream(compressed);
         var buf = new byte[src.Length];
-        var n = await ds.ReadAsync(buf, 0, buf.Length, CancellationToken.None);
+        var n = await ds.ReadAsync(buf, TestContext.Current.CancellationToken);
         Assert.Equal(src.Length, n);
         Assert.Equal(src, buf);
     }

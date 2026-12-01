@@ -172,7 +172,7 @@ jobs:
 
           # 1. Per-RID binary carrier packages
           for rid in win-x64 win-arm64 linux-x64 linux-arm64 osx-x64 osx-arm64; do
-            dotnet pack src/Zstandard.Native.Runtime/Zstandard.Native.Runtime.csproj \
+            dotnet pack src/Zstandard.Native.RuntimePackage/Zstandard.Native.RuntimePackage.csproj \
               -c Release --output "$OUT" \
               -p:PackageVersion="$VERSION" \
               -p:RuntimePackageRid="$rid"
@@ -238,10 +238,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Install Linux AOT toolchain
         if: runner.os == 'Linux'
@@ -314,8 +314,11 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: nuget
+      url: https://www.nuget.org/packages/Zstandard.Native
     permissions:
-      contents: write
+      contents: read
+      packages: write          # for the GitHub Packages dry run
+      id-token: write          # for NuGet trusted publishing (OIDC token exchange)
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -327,10 +330,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup .NET 10
+      - name: Setup .NET 11
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Download nupkg
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -341,6 +344,29 @@ jobs:
       - name: List artifacts
         run: ls -la ./artifacts/nupkg
 
+      # --- publish: trusted publishing (OIDC) - no long-lived API key stored ---
+      # Exchange the GitHub OIDC token for a short-lived nuget.org key, done right before
+      # the push (the key is valid ~1h). Requires a trusted-publishing policy on nuget.org
+      - name: NuGet login (OIDC -> short-lived API key)
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}   # nuget.org profile name that owns the policy
+
+      - name: Publish to NuGet
+        run: >
+          dotnet nuget push "artifacts/nupkg/*.nupkg"
+          --source "https://api.nuget.org/v3/index.json"
+          --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}"
+          --skip-duplicate
+
+      - name: Upload nupkg to workflow artifacts (30-day retention)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nuget-packages-${{ needs.version.outputs.version }}
+          path: ./artifacts/nupkg/*.nupkg
+          retention-days: 30
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
@@ -350,19 +376,3 @@ jobs:
           prerelease: ${{ needs.version.outputs.is_prerelease == 'true' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Upload nupkg to workflow artifacts (30-day retention)
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nuget-packages-${{ needs.version.outputs.version }}
-          path: ./artifacts/nupkg/*.nupkg
-          retention-days: 30
-
-      - name: Publish to nuget.org
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
-        run: >
-          dotnet nuget push "./artifacts/nupkg/*.nupkg"
-          --api-key "$NUGET_API_KEY"
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate

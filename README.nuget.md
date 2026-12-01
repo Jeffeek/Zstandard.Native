@@ -1,6 +1,6 @@
 # Zstandard.Native
 
-Ultra-fast **Native AOT-safe** Zstandard wrapper for .NET 8, .NET 9, and .NET 10 — zero-allocation `Span<byte>` APIs, source-generated `[LibraryImport]` P/Invoke, and hardware-accelerated buffer paths via AVX-512 / AVX10.2 and ARM64 SVE.
+Ultra-fast **Native AOT-safe** Zstandard wrapper for .NET 10 and .NET 11 — zero-allocation `Span<byte>` APIs, source-generated `[LibraryImport]` P/Invoke, and hardware-accelerated buffer paths via AVX-512 / AVX10.2 and ARM64 SVE.
 
 ## Install
 
